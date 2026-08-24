@@ -12,7 +12,6 @@ import {
 import { useState, useEffect } from "react";
 import { useRouter } from "expo-router";
 import {
-  getAuth,
   updateProfile,
   signOut,
   reauthenticateWithCredential,
@@ -25,9 +24,9 @@ import {
   getDownloadURL,
   deleteObject,
 } from "firebase/storage";
-import { auth, storage } from "../firebaseConfig"; // Ensure storage is exported
+import { auth, storage } from "../firebaseConfig";
 import * as ImagePicker from "expo-image-picker";
-import { Camera, Image as ImageIcon, X } from "lucide-react-native"; // Optional: npm install lucide-react-native
+import { Camera, Image as ImageIcon, X, User, Mail, Lock, ShieldCheck } from "lucide-react-native";
 
 const DEFAULT_AVATAR = "https://via.placeholder.com/150?text=User";
 
@@ -42,7 +41,6 @@ export default function Profile() {
   const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
 
-  // Password change states
   const [showPasswordChange, setShowPasswordChange] = useState(false);
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
@@ -65,7 +63,7 @@ export default function Profile() {
     }
 
     let result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ["images"], // Current way (2026)
+      mediaTypes: ["images"],
       allowsEditing: true,
       aspect: [1, 1],
       quality: 0.8,
@@ -101,7 +99,7 @@ export default function Profile() {
 
   const deletePreviousPhoto = async (currentUrl: string) => {
     if (!currentUrl || currentUrl === DEFAULT_AVATAR || currentUrl.includes("googleusercontent.com")) {
-      return; // Don't delete default or Google photos
+      return;
     }
 
     try {
@@ -137,10 +135,7 @@ export default function Profile() {
       let newPhotoURL: string | null = photoURL;
 
       if (tempPhotoUri) {
-        // Delete old custom photo
         await deletePreviousPhoto(photoURL);
-
-        // Upload new photo
         setUploading(true);
         newPhotoURL = await uploadNewPhoto(tempPhotoUri);
         setUploading(false);
@@ -151,7 +146,6 @@ export default function Profile() {
         setTempPhotoUri(null);
       }
 
-      // Update Firebase Auth profile
       await updateProfile(user, {
         displayName: displayName.trim() || "Anonymous",
         photoURL: newPhotoURL,
@@ -212,242 +206,348 @@ export default function Profile() {
   const currentDisplayPhoto = tempPhotoUri || photoURL;
 
   return (
-    <ScrollView contentContainerStyle={styles.container}>
-      
-
-      <Text style={styles.title}>My Profile</Text>
-
-      {/* Avatar */}
-      <View style={styles.avatarContainer}>
-        <Image source={{ uri: currentDisplayPhoto }} style={styles.avatar} />
-        {tempPhotoUri && (
-          <TouchableOpacity style={styles.removeButton} onPress={removeTempPhoto}>
-            <X size={20} color="#fff" />
-          </TouchableOpacity>
-        )}
-      </View>
-
-      {!tempPhotoUri ? (
-        <View style={styles.photoOptions}>
-          <TouchableOpacity style={styles.photoButton} onPress={takePhoto}>
-            <Camera size={28} color="#4CAF50" />
-            <Text style={styles.photoText}>Take Photo</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity style={styles.photoButton} onPress={pickImageFromGallery}>
-            <ImageIcon size={28} color="#2196F3" />
-            <Text style={styles.photoText}>Choose from Gallery</Text>
-          </TouchableOpacity>
+    <View style={styles.screen}>
+      <ScrollView contentContainerStyle={styles.container} showsVerticalScrollIndicator={false}>
+        {/* Header */}
+        <View style={styles.header}>
+          <View style={styles.badgeTag}>
+            <View style={styles.badgeDot} />
+            <Text style={styles.badgeText}>Account Center</Text>
+          </View>
+          <Text style={styles.title}>My Profile</Text>
+          <Text style={styles.subtitle}>Manage your details and credentials</Text>
         </View>
-      ) : null}
 
-      {/* Name */}
-      <Text style={styles.label}>Display Name</Text>
-      <TextInput
-        style={styles.input}
-        value={displayName}
-        onChangeText={setDisplayName}
-        placeholder="Your name"
-      />
+        {/* Profile Glass Card */}
+        <View style={styles.cardContainer}>
+          {/* Avatar */}
+          <View style={styles.avatarContainer}>
+            <Image source={{ uri: currentDisplayPhoto }} style={styles.avatar} />
+            {tempPhotoUri && (
+              <TouchableOpacity style={styles.removeButton} onPress={removeTempPhoto}>
+                <X size={16} color="#fff" />
+              </TouchableOpacity>
+            )}
+          </View>
 
-      {/* Email */}
-      <Text style={styles.label}>Email</Text>
-      <TextInput style={styles.input} value={email} editable={false} />
+          {!tempPhotoUri && (
+            <View style={styles.photoOptionsGrid}>
+              <TouchableOpacity style={styles.photoOptionCard} onPress={takePhoto}>
+                <Camera size={22} color="#10b981" />
+                <Text style={styles.photoOptionText}>Take Photo</Text>
+              </TouchableOpacity>
 
-      {/* Update Profile Button */}
-      <TouchableOpacity
-        style={[styles.updateButton, (saving || uploading) && styles.disabledButton]}
-        onPress={handleUpdateProfile}
-        disabled={saving || uploading}
-      >
-        {uploading || saving ? (
-          <ActivityIndicator color="#fff" />
-        ) : (
-          <Text style={styles.buttonText}>Update Profile</Text>
-        )}
-      </TouchableOpacity>
+              <TouchableOpacity style={styles.photoOptionCard} onPress={pickImageFromGallery}>
+                <ImageIcon size={22} color="#06b6d4" />
+                <Text style={styles.photoOptionText}>Gallery</Text>
+              </TouchableOpacity>
+            </View>
+          )}
 
-      {/* Change Password Section */}
-      <TouchableOpacity
-        style={styles.togglePasswordButton}
-        onPress={() => setShowPasswordChange(!showPasswordChange)}
-      >
-        <Text style={styles.togglePasswordText}>
-          {showPasswordChange ? "Hide" : "Change Password"}
-        </Text>
-      </TouchableOpacity>
+          {/* Name */}
+          <Text style={styles.label}>Display Name</Text>
+          <View style={styles.inputWrapper}>
+            <User size={18} color="#64748b" style={styles.inputIcon} />
+            <TextInput
+              style={styles.input}
+              value={displayName}
+              onChangeText={setDisplayName}
+              placeholder="Your full name"
+              placeholderTextColor="#64748b"
+            />
+          </View>
 
-      {showPasswordChange && (
-        <View style={styles.passwordSection}>
-          <Text style={styles.label}>Current Password</Text>
-          <TextInput
-            style={styles.input}
-            value={currentPassword}
-            onChangeText={setCurrentPassword}
-            secureTextEntry
-            placeholder="Enter current password"
-          />
+          {/* Email */}
+          <Text style={styles.label}>Email Address (Read-only)</Text>
+          <View style={[styles.inputWrapper, styles.disabledInputWrapper]}>
+            <Mail size={18} color="#64748b" style={styles.inputIcon} />
+            <TextInput style={[styles.input, styles.disabledInput]} value={email} editable={false} />
+          </View>
 
-          <Text style={styles.label}>New Password (min 6 chars)</Text>
-          <TextInput
-            style={styles.input}
-            value={newPassword}
-            onChangeText={setNewPassword}
-            secureTextEntry
-            placeholder="Enter new password"
-          />
-
-          <Text style={styles.label}>Confirm New Password</Text>
-          <TextInput
-            style={styles.input}
-            value={confirmPassword}
-            onChangeText={setConfirmPassword}
-            secureTextEntry
-            placeholder="Confirm new password"
-          />
-
+          {/* Update Profile Button */}
           <TouchableOpacity
-            style={[styles.passwordButton, passwordLoading && styles.disabledButton]}
-            onPress={handleChangePassword}
-            disabled={passwordLoading}
+            style={[styles.updateButton, (saving || uploading) && styles.disabledButton]}
+            onPress={handleUpdateProfile}
+            disabled={saving || uploading}
+            activeOpacity={0.85}
           >
-            {passwordLoading ? (
+            {uploading || saving ? (
               <ActivityIndicator color="#fff" />
             ) : (
-              <Text style={styles.buttonText}>Change Password</Text>
+              <Text style={styles.buttonText}>Save Profile Updates ✨</Text>
             )}
           </TouchableOpacity>
-        </View>
-      )}
 
-      {/* Logout */}
-      <TouchableOpacity style={styles.logoutButton} onPress={handleLogout}>
-        <Text style={styles.buttonText}>Logout</Text>
-      </TouchableOpacity>
-    </ScrollView>
+          {/* Password Drawer Toggle */}
+          <TouchableOpacity
+            style={styles.togglePasswordButton}
+            onPress={() => setShowPasswordChange(!showPasswordChange)}
+          >
+            <ShieldCheck size={18} color="#818cf8" />
+            <Text style={styles.togglePasswordText}>
+              {showPasswordChange ? "Hide Password Security" : "Security & Password"}
+            </Text>
+          </TouchableOpacity>
+
+          {showPasswordChange && (
+            <View style={styles.passwordSection}>
+              <Text style={styles.label}>Current Password</Text>
+              <View style={styles.inputWrapper}>
+                <Lock size={18} color="#64748b" style={styles.inputIcon} />
+                <TextInput
+                  style={styles.input}
+                  value={currentPassword}
+                  onChangeText={setCurrentPassword}
+                  secureTextEntry
+                  placeholder="Current password"
+                  placeholderTextColor="#64748b"
+                />
+              </View>
+
+              <Text style={styles.label}>New Password (min 6 chars)</Text>
+              <View style={styles.inputWrapper}>
+                <Lock size={18} color="#64748b" style={styles.inputIcon} />
+                <TextInput
+                  style={styles.input}
+                  value={newPassword}
+                  onChangeText={setNewPassword}
+                  secureTextEntry
+                  placeholder="New password"
+                  placeholderTextColor="#64748b"
+                />
+              </View>
+
+              <Text style={styles.label}>Confirm New Password</Text>
+              <View style={styles.inputWrapper}>
+                <Lock size={18} color="#64748b" style={styles.inputIcon} />
+                <TextInput
+                  style={styles.input}
+                  value={confirmPassword}
+                  onChangeText={setConfirmPassword}
+                  secureTextEntry
+                  placeholder="Confirm new password"
+                  placeholderTextColor="#64748b"
+                />
+              </View>
+
+              <TouchableOpacity
+                style={[styles.passwordButton, passwordLoading && styles.disabledButton]}
+                onPress={handleChangePassword}
+                disabled={passwordLoading}
+                activeOpacity={0.85}
+              >
+                {passwordLoading ? (
+                  <ActivityIndicator color="#fff" />
+                ) : (
+                  <Text style={styles.buttonText}>Change Password 🔒</Text>
+                )}
+              </TouchableOpacity>
+            </View>
+          )}
+
+          {/* Logout */}
+          <TouchableOpacity style={styles.logoutButton} onPress={handleLogout} activeOpacity={0.85}>
+            <Text style={styles.logoutButtonText}>Sign Out of Account</Text>
+          </TouchableOpacity>
+        </View>
+      </ScrollView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flexGrow: 1,
-    padding: 20,
-    backgroundColor: "#f8fafc",
+  screen: {
+    flex: 1,
+    backgroundColor: "#0a0e1a",
   },
-  rewardsButton: {
-    position: "absolute",
-    top: 40,
-    right: 20,
-    backgroundColor: "#fff",
-    padding: 10,
-    borderRadius: 30,
-    elevation: 4,
-    zIndex: 10,
+  container: {
+    padding: 20,
+    maxWidth: 550,
+    alignSelf: "center",
+    width: "100%",
+  },
+  header: {
+    marginBottom: 24,
+    marginTop: 10,
+  },
+  badgeTag: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    backgroundColor: "rgba(245, 158, 11, 0.12)",
+    borderColor: "rgba(245, 158, 11, 0.3)",
+    borderWidth: 1,
+    paddingHorizontal: 12,
+    paddingVertical: 4,
+    borderRadius: 14,
+    alignSelf: "flex-start",
+    marginBottom: 10,
+  },
+  badgeDot: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: "#f59e0b",
+  },
+  badgeText: {
+    color: "#fbbf24",
+    fontSize: 11,
+    fontWeight: "700",
+    textTransform: "uppercase",
   },
   title: {
-    fontSize: 28,
-    fontWeight: "bold",
-    textAlign: "center",
-    color: "#1e293b",
-    marginTop: 60,
-    marginBottom: 30,
+    fontSize: 30,
+    fontWeight: "800",
+    color: "#f8fafc",
+    letterSpacing: -0.5,
+  },
+  subtitle: {
+    fontSize: 14,
+    color: "#94a3b8",
+    marginTop: 4,
+  },
+  cardContainer: {
+    backgroundColor: "rgba(17, 24, 39, 0.75)",
+    borderWidth: 1,
+    borderColor: "rgba(255, 255, 255, 0.08)",
+    borderRadius: 24,
+    padding: 22,
+    marginBottom: 40,
   },
   avatarContainer: {
     alignSelf: "center",
     position: "relative",
-    marginBottom: 20,
+    marginBottom: 18,
   },
   avatar: {
-    width: 160,
-    height: 160,
-    borderRadius: 80,
-    borderWidth: 4,
-    borderColor: "#4CAF50",
-    backgroundColor: "#e2e8f0",
+    width: 120,
+    height: 120,
+    borderRadius: 60,
+    borderWidth: 3,
+    borderColor: "#6366f1",
+    backgroundColor: "#1e293b",
   },
   removeButton: {
     position: "absolute",
-    top: 8,
-    right: 8,
-    backgroundColor: "rgba(0,0,0,0.7)",
-    padding: 8,
-    borderRadius: 20,
+    top: 4,
+    right: 4,
+    backgroundColor: "rgba(239, 68, 68, 0.9)",
+    padding: 6,
+    borderRadius: 16,
   },
-  photoOptions: {
+  photoOptionsGrid: {
+    flexDirection: "row",
+    gap: 12,
+    marginBottom: 20,
+  },
+  photoOptionCard: {
+    flex: 1,
+    backgroundColor: "rgba(15, 23, 42, 0.6)",
+    borderWidth: 1,
+    borderColor: "rgba(255, 255, 255, 0.08)",
+    borderRadius: 14,
+    padding: 12,
+    alignItems: "center",
     flexDirection: "row",
     justifyContent: "center",
-    gap: 24,
-    marginBottom: 30,
+    gap: 8,
   },
-  photoButton: {
-    alignItems: "center",
-    padding: 16,
-    backgroundColor: "#fff",
-    borderRadius: 16,
-    elevation: 4,
-    width: 140,
-  },
-  photoText: {
-    marginTop: 10,
-    fontSize: 15,
-    fontWeight: "500",
-    color: "#475569",
+  photoOptionText: {
+    color: "#cbd5e1",
+    fontSize: 13,
+    fontWeight: "600",
   },
   label: {
-    fontSize: 16,
-    fontWeight: "600",
-    color: "#334155",
+    fontSize: 13,
+    fontWeight: "700",
+    color: "#cbd5e1",
     marginBottom: 8,
     marginTop: 12,
+    textTransform: "uppercase",
+    letterSpacing: 0.5,
+  },
+  inputWrapper: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "rgba(15, 23, 42, 0.6)",
+    borderWidth: 1,
+    borderColor: "rgba(255, 255, 255, 0.1)",
+    borderRadius: 14,
+    paddingHorizontal: 14,
+    marginBottom: 8,
+  },
+  disabledInputWrapper: {
+    opacity: 0.6,
+  },
+  inputIcon: {
+    marginRight: 10,
   },
   input: {
-    borderWidth: 1,
-    borderColor: "#cbd5e1",
-    borderRadius: 12,
-    padding: 14,
-    backgroundColor: "#fff",
-    fontSize: 16,
+    flex: 1,
+    paddingVertical: 14,
+    color: "#f8fafc",
+    fontSize: 15,
+  },
+  disabledInput: {
+    color: "#94a3b8",
   },
   updateButton: {
-    backgroundColor: "#4CAF50",
-    padding: 18,
+    backgroundColor: "#6366f1",
+    paddingVertical: 16,
     borderRadius: 16,
     alignItems: "center",
-    marginTop: 30,
+    marginTop: 20,
+    shadowColor: "#6366f1",
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.35,
+    shadowRadius: 12,
   },
   disabledButton: {
-    backgroundColor: "#94a3b8",
+    opacity: 0.5,
   },
   buttonText: {
-    color: "#fff",
-    fontSize: 18,
-    fontWeight: "bold",
+    color: "#ffffff",
+    fontSize: 16,
+    fontWeight: "800",
   },
   togglePasswordButton: {
+    flexDirection: "row",
     alignItems: "center",
-    marginTop: 20,
+    justifyContent: "center",
+    gap: 8,
+    marginTop: 24,
+    paddingVertical: 10,
   },
   togglePasswordText: {
-    color: "#3b82f6",
-    fontSize: 16,
-    fontWeight: "600",
+    color: "#818cf8",
+    fontSize: 14,
+    fontWeight: "700",
   },
   passwordSection: {
     marginTop: 10,
+    paddingTop: 16,
+    borderTopWidth: 1,
+    borderTopColor: "rgba(255, 255, 255, 0.08)",
   },
   passwordButton: {
-    backgroundColor: "#2196F3",
-    padding: 18,
-    borderRadius: 16,
+    backgroundColor: "#2563eb",
+    paddingVertical: 14,
+    borderRadius: 14,
     alignItems: "center",
-    marginTop: 20,
+    marginTop: 14,
   },
   logoutButton: {
-    backgroundColor: "#CE5A67",
-    padding: 18,
+    backgroundColor: "rgba(239, 68, 68, 0.15)",
+    borderWidth: 1,
+    borderColor: "rgba(239, 68, 68, 0.3)",
+    paddingVertical: 16,
     borderRadius: 16,
     alignItems: "center",
-    marginTop: 20,
-    marginBottom: 40,
+    marginTop: 24,
+  },
+  logoutButtonText: {
+    color: "#f87171",
+    fontSize: 15,
+    fontWeight: "700",
   },
 });

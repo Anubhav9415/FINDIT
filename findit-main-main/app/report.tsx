@@ -12,9 +12,10 @@ import {
 import { useState, useEffect } from "react";
 import { collection, addDoc, serverTimestamp } from "firebase/firestore";
 import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
-import { db, auth, storage } from "../firebaseConfig"; // Make sure storage is exported from firebaseConfig
+import { db, auth, storage } from "../firebaseConfig";
 import * as ImagePicker from "expo-image-picker";
-import { Camera, Image as ImageIcon, X } from "lucide-react-native"; // Optional: install lucide-react-native for icons
+import { Camera, Image as ImageIcon, X, MapPin, Tag, FileText, CheckCircle2, AlertCircle } from "lucide-react-native";
+import { Feather } from "@expo/vector-icons";
 
 export default function Report() {
   const [object, setObject] = useState("");
@@ -31,51 +32,48 @@ export default function Report() {
     if (user) setUserId(user.uid);
   }, []);
 
-  // Request permissions and pick from gallery
   const pickImageFromGallery = async () => {
-  const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
-  if (status !== "granted") {
-    Alert.alert("Permission Needed", "Please allow access to your photo library.");
-    return;
-  }
+    const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (status !== "granted") {
+      Alert.alert("Permission Needed", "Please allow access to your photo library.");
+      return;
+    }
 
-  let result = await ImagePicker.launchImageLibraryAsync({
-    mediaTypes: ['images'],          // ← Fixed here
-    allowsEditing: true,
-    aspect: [1, 1],
-    quality: 0.8,
-  });
+    let result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ['images'],
+      allowsEditing: true,
+      aspect: [1, 1],
+      quality: 0.8,
+    });
 
-  if (!result.canceled) {
-    setImageUri(result.assets[0].uri);
-  }
-};
+    if (!result.canceled) {
+      setImageUri(result.assets[0].uri);
+    }
+  };
 
-const takePhoto = async () => {
-  const { status } = await ImagePicker.requestCameraPermissionsAsync();
-  if (status !== "granted") {
-    Alert.alert("Permission Needed", "Please allow camera access to take photos.");
-    return;
-  }
+  const takePhoto = async () => {
+    const { status } = await ImagePicker.requestCameraPermissionsAsync();
+    if (status !== "granted") {
+      Alert.alert("Permission Needed", "Please allow camera access to take photos.");
+      return;
+    }
 
-  let result = await ImagePicker.launchCameraAsync({
-    mediaTypes: ['images'],          // ← Fixed here
-    allowsEditing: true,
-    aspect: [1, 1],
-    quality: 0.8,
-  });
+    let result = await ImagePicker.launchCameraAsync({
+      mediaTypes: ['images'],
+      allowsEditing: true,
+      aspect: [1, 1],
+      quality: 0.8,
+    });
 
-  if (!result.canceled) {
-    setImageUri(result.assets[0].uri);
-  }
-};
+    if (!result.canceled) {
+      setImageUri(result.assets[0].uri);
+    }
+  };
 
-  // Remove selected image
   const removeImage = () => {
     setImageUri(null);
   };
 
-  // Upload image to Firebase Storage
   const uploadImageToFirebase = async (uri: string) => {
     const response = await fetch(uri);
     const blob = await response.blob();
@@ -89,15 +87,14 @@ const takePhoto = async () => {
     return await getDownloadURL(snapshot.ref);
   };
 
-  // Submit report
   const uploadItemData = async () => {
     if (!object.trim() || !description.trim() || !place.trim()) {
-      Alert.alert("Error", "Please fill all required fields: Item Name, Description, and Place.");
+      Alert.alert("Missing Fields", "Please fill all required fields: Item Name, Description, and Location.");
       return;
     }
 
     if (!userId) {
-      Alert.alert("Error", "You must be logged in to report an item.");
+      Alert.alert("Authentication Required", "You must be logged in to report an item.");
       return;
     }
 
@@ -121,9 +118,8 @@ const takePhoto = async () => {
         createdAt: serverTimestamp(),
       });
 
-      Alert.alert("Success 🎉", "Your item has been reported successfully!");
+      Alert.alert("Report Published 🎉", "Your item report has been uploaded. AI is scanning for matches!");
 
-      // Reset form
       setObject("");
       setDescription("");
       setPlace("");
@@ -138,227 +134,356 @@ const takePhoto = async () => {
     }
   };
 
+  const isLost = status.includes("lost");
+
   return (
-    <ScrollView contentContainerStyle={styles.container}>
-      <Text style={styles.title}>Report Lost or Found Item</Text>
+    <View style={styles.screen}>
+      <ScrollView contentContainerStyle={styles.container} showsVerticalScrollIndicator={false}>
+        {/* Header */}
+        <View style={styles.header}>
+          <View style={styles.badgeTag}>
+            <View style={styles.badgeDot} />
+            <Text style={styles.badgeText}>Report Engine</Text>
+          </View>
+          <Text style={styles.title}>Post an Item</Text>
+          <Text style={styles.subtitle}>Our AI automatically scans for matching items</Text>
+        </View>
 
-      {/* Item Name */}
-      <Text style={styles.label}>Item Name *</Text>
-      <TextInput
-        style={styles.input}
-        value={object}
-        onChangeText={setObject}
-        placeholder="e.g., Wallet, Phone, Keys"
-      />
+        {/* Card Form Container */}
+        <View style={styles.formCard}>
+          {/* Status Switcher Grid Box */}
+          <Text style={styles.label}>Item Status *</Text>
+          <View style={styles.statusGrid}>
+            <TouchableOpacity
+              style={[
+                styles.statusBox,
+                isLost && styles.statusBoxActiveLost,
+              ]}
+              onPress={() => setStatus("I lost it😥")}
+              activeOpacity={0.85}
+            >
+              <AlertCircle size={22} color={isLost ? "#ffffff" : "#f87171"} style={{ marginBottom: 6 }} />
+              <Text style={[styles.statusBoxTitle, isLost && styles.statusTextActive]}>I Lost It 😥</Text>
+              <Text style={[styles.statusBoxSub, isLost && styles.statusSubActive]}>Item is missing</Text>
+            </TouchableOpacity>
 
-      {/* Description */}
-      <Text style={styles.label}>Description *</Text>
-      <TextInput
-        style={[styles.input, styles.multilineInput]}
-        value={description}
-        onChangeText={setDescription}
-        placeholder="Describe the item in detail"
-        multiline
-        numberOfLines={4}
-      />
+            <TouchableOpacity
+              style={[
+                styles.statusBox,
+                !isLost && styles.statusBoxActiveFound,
+              ]}
+              onPress={() => setStatus("I found it🤨")}
+              activeOpacity={0.85}
+            >
+              <CheckCircle2 size={22} color={!isLost ? "#ffffff" : "#34d399"} style={{ marginBottom: 6 }} />
+              <Text style={[styles.statusBoxTitle, !isLost && styles.statusTextActive]}>I Found It 🤨</Text>
+              <Text style={[styles.statusBoxSub, !isLost && styles.statusSubActive]}>Found someone's item</Text>
+            </TouchableOpacity>
+          </View>
 
-      {/* Place */}
-      <Text style={styles.label}>Location *</Text>
-      <TextInput
-        style={styles.input}
-        value={place}
-        onChangeText={setPlace}
-        placeholder="Where was it lost/found?"
-      />
+          {/* Item Name */}
+          <Text style={styles.label}>Item Name *</Text>
+          <View style={styles.inputWrapper}>
+            <Tag size={18} color="#64748b" style={styles.inputIcon} />
+            <TextInput
+              style={styles.input}
+              value={object}
+              onChangeText={setObject}
+              placeholder="e.g. Black iPhone 16, Leather Wallet, Keys"
+              placeholderTextColor="#64748b"
+            />
+          </View>
 
-      {/* Status */}
-      <Text style={styles.label}>Status</Text>
-      <View style={styles.statusContainer}>
-        <TouchableOpacity
-          style={[
-            styles.statusButton,
-            status === "I lost it😥" && styles.statusButtonActiveLost,
-          ]}
-          onPress={() => setStatus("I lost it😥")}
-        >
-          <Text style={styles.statusButtonText}>I lost it 😥</Text>
-        </TouchableOpacity>
+          {/* Location */}
+          <Text style={styles.label}>Location / Place *</Text>
+          <View style={styles.inputWrapper}>
+            <MapPin size={18} color="#64748b" style={styles.inputIcon} />
+            <TextInput
+              style={styles.input}
+              value={place}
+              onChangeText={setPlace}
+              placeholder="Where was it lost or found? (e.g. Library 2nd Floor)"
+              placeholderTextColor="#64748b"
+            />
+          </View>
 
-        <TouchableOpacity
-          style={[
-            styles.statusButton,
-            status === "I found it🤨" && styles.statusButtonActiveFound,
-          ]}
-          onPress={() => setStatus("I found it🤨")}
-        >
-          <Text style={styles.statusButtonText}>I found it 🤨</Text>
-        </TouchableOpacity>
-      </View>
+          {/* Description */}
+          <Text style={styles.label}>Detailed Description *</Text>
+          <View style={[styles.inputWrapper, styles.multilineWrapper]}>
+            <FileText size={18} color="#64748b" style={[styles.inputIcon, { marginTop: 14 }]} />
+            <TextInput
+              style={[styles.input, styles.multilineInput]}
+              value={description}
+              onChangeText={setDescription}
+              placeholder="Provide key details, brand, color, distinguishing marks..."
+              placeholderTextColor="#64748b"
+              multiline
+              numberOfLines={4}
+            />
+          </View>
 
-      {/* Message */}
-      <Text style={styles.label}>Message for Viewer (Optional)</Text>
-      <TextInput
-        style={[styles.input, styles.multilineInput]}
-        value={message}
-        onChangeText={setMessage}
-        placeholder="Any additional info? (max 500 chars)"
-        multiline
-        maxLength={500}
-      />
+          {/* Viewer Message */}
+          <Text style={styles.label}>Additional Message (Optional)</Text>
+          <TextInput
+            style={[styles.inputStandalone, styles.multilineInputShort]}
+            value={message}
+            onChangeText={setMessage}
+            placeholder="Contact preference or instructions..."
+            placeholderTextColor="#64748b"
+            multiline
+            maxLength={500}
+          />
 
-      {/* Image Upload Section */}
-      <Text style={styles.label}>Photo (Recommended)</Text>
+          {/* Photo Section */}
+          <Text style={styles.label}>Item Photo (Recommended)</Text>
+          {!imageUri ? (
+            <View style={styles.photoOptionsGrid}>
+              <TouchableOpacity style={styles.photoOptionCard} onPress={takePhoto} activeOpacity={0.8}>
+                <Camera size={26} color="#10b981" />
+                <Text style={styles.photoOptionTitle}>Take Photo</Text>
+                <Text style={styles.photoOptionSub}>Use Camera</Text>
+              </TouchableOpacity>
 
-      {!imageUri ? (
-        <View style={styles.uploadOptions}>
-          <TouchableOpacity style={styles.optionButton} onPress={takePhoto}>
-            <Camera size={28} color="#4CAF50" />
-            <Text style={styles.optionText}>Take Photo</Text>
-          </TouchableOpacity>
+              <TouchableOpacity style={styles.photoOptionCard} onPress={pickImageFromGallery} activeOpacity={0.8}>
+                <ImageIcon size={26} color="#06b6d4" />
+                <Text style={styles.photoOptionTitle}>Upload Photo</Text>
+                <Text style={styles.photoOptionSub}>From Gallery</Text>
+              </TouchableOpacity>
+            </View>
+          ) : (
+            <View style={styles.previewContainer}>
+              <Image source={{ uri: imageUri }} style={styles.previewImage} />
+              <TouchableOpacity style={styles.removeButton} onPress={removeImage}>
+                <X size={18} color="#fff" />
+              </TouchableOpacity>
+            </View>
+          )}
 
-          <TouchableOpacity style={styles.optionButton} onPress={pickImageFromGallery}>
-            <ImageIcon size={28} color="#2196F3" />
-            <Text style={styles.optionText}>Choose from Gallery</Text>
+          {/* Submit Button */}
+          <TouchableOpacity
+            style={[styles.submitButton, loading && styles.submitButtonDisabled]}
+            onPress={uploadItemData}
+            disabled={loading}
+            activeOpacity={0.85}
+          >
+            {loading ? (
+              <ActivityIndicator color="#fff" />
+            ) : (
+              <Text style={styles.submitButtonText}>Publish Item Report 🚀</Text>
+            )}
           </TouchableOpacity>
         </View>
-      ) : (
-        <View style={styles.previewContainer}>
-          <Image source={{ uri: imageUri }} style={styles.previewImage} />
-          <TouchableOpacity style={styles.removeButton} onPress={removeImage}>
-            <X size={20} color="#fff" />
-          </TouchableOpacity>
-        </View>
-      )}
-
-      {/* Submit Button */}
-      <TouchableOpacity
-        style={[styles.submitButton, loading && styles.submitButtonDisabled]}
-        onPress={uploadItemData}
-        disabled={loading}
-      >
-        {loading ? (
-          <ActivityIndicator color="#fff" />
-        ) : (
-          <Text style={styles.submitButtonText}>Submit Report</Text>
-        )}
-      </TouchableOpacity>
-    </ScrollView>
+      </ScrollView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  screen: {
+    flex: 1,
+    backgroundColor: "#0a0e1a",
+  },
   container: {
-    flexGrow: 1,
     padding: 20,
-    backgroundColor: "#f8fafc",
+    maxWidth: 600,
+    alignSelf: "center",
+    width: "100%",
+  },
+  header: {
+    marginBottom: 24,
+    marginTop: 10,
+  },
+  badgeTag: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    backgroundColor: "rgba(99, 102, 241, 0.12)",
+    borderColor: "rgba(99, 102, 241, 0.3)",
+    borderWidth: 1,
+    paddingHorizontal: 12,
+    paddingVertical: 4,
+    borderRadius: 14,
+    alignSelf: "flex-start",
+    marginBottom: 10,
+  },
+  badgeDot: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: "#6366f1",
+  },
+  badgeText: {
+    color: "#818cf8",
+    fontSize: 11,
+    fontWeight: "700",
+    textTransform: "uppercase",
   },
   title: {
-    fontSize: 24,
-    fontWeight: "bold",
-    textAlign: "center",
-    color: "#1e293b",
-    marginBottom: 24,
+    fontSize: 30,
+    fontWeight: "800",
+    color: "#f8fafc",
+    letterSpacing: -0.5,
+  },
+  subtitle: {
+    fontSize: 14,
+    color: "#94a3b8",
+    marginTop: 4,
+  },
+  formCard: {
+    backgroundColor: "rgba(17, 24, 39, 0.75)",
+    borderWidth: 1,
+    borderColor: "rgba(255, 255, 255, 0.08)",
+    borderRadius: 24,
+    padding: 22,
+    marginBottom: 40,
   },
   label: {
-    fontSize: 16,
-    fontWeight: "600",
-    color: "#334155",
+    fontSize: 13,
+    fontWeight: "700",
+    color: "#cbd5e1",
     marginBottom: 8,
-    marginTop: 12,
+    marginTop: 14,
+    textTransform: "uppercase",
+    letterSpacing: 0.5,
+  },
+  statusGrid: {
+    flexDirection: "row",
+    gap: 12,
+    marginBottom: 8,
+  },
+  statusBox: {
+    flex: 1,
+    backgroundColor: "rgba(15, 23, 42, 0.6)",
+    borderWidth: 1,
+    borderColor: "rgba(255, 255, 255, 0.1)",
+    borderRadius: 16,
+    padding: 14,
+    alignItems: "center",
+  },
+  statusBoxActiveLost: {
+    backgroundColor: "#ef4444",
+    borderColor: "#ef4444",
+  },
+  statusBoxActiveFound: {
+    backgroundColor: "#10b981",
+    borderColor: "#10b981",
+  },
+  statusBoxTitle: {
+    fontSize: 14,
+    fontWeight: "700",
+    color: "#cbd5e1",
+  },
+  statusBoxSub: {
+    fontSize: 11,
+    color: "#64748b",
+    marginTop: 2,
+  },
+  statusTextActive: {
+    color: "#ffffff",
+  },
+  statusSubActive: {
+    color: "rgba(255, 255, 255, 0.8)",
+  },
+  inputWrapper: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "rgba(15, 23, 42, 0.6)",
+    borderWidth: 1,
+    borderColor: "rgba(255, 255, 255, 0.1)",
+    borderRadius: 14,
+    paddingHorizontal: 14,
+  },
+  multilineWrapper: {
+    alignItems: "flex-start",
+  },
+  inputIcon: {
+    marginRight: 10,
   },
   input: {
+    flex: 1,
+    paddingVertical: 14,
+    color: "#f8fafc",
+    fontSize: 15,
+  },
+  inputStandalone: {
+    backgroundColor: "rgba(15, 23, 42, 0.6)",
     borderWidth: 1,
-    borderColor: "#cbd5e1",
-    borderRadius: 12,
+    borderColor: "rgba(255, 255, 255, 0.1)",
+    borderRadius: 14,
     padding: 14,
-    backgroundColor: "#fff",
-    fontSize: 16,
+    color: "#f8fafc",
+    fontSize: 15,
   },
   multilineInput: {
-    height: 100,
+    height: 90,
     textAlignVertical: "top",
   },
-  statusContainer: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    marginVertical: 12,
+  multilineInputShort: {
+    height: 70,
+    textAlignVertical: "top",
   },
-  statusButton: {
+  photoOptionsGrid: {
+    flexDirection: "row",
+    gap: 12,
+    marginVertical: 4,
+  },
+  photoOptionCard: {
     flex: 1,
-    padding: 16,
-    borderRadius: 12,
-    alignItems: "center",
-    marginHorizontal: 6,
-    backgroundColor: "#e2e8f0",
-  },
-  statusButtonActiveLost: {
-    backgroundColor: "#10b981",
-  },
-  statusButtonActiveFound: {
-    backgroundColor: "#3b82f6",
-  },
-  statusButtonText: {
-    color: "#111111",
-    fontWeight: "600",
-    fontSize: 16,
-  },
-  uploadOptions: {
-    flexDirection: "row",
-    justifyContent: "center",
-    gap: 20,
-    marginVertical: 16,
-  },
-  optionButton: {
-    alignItems: "center",
-    padding: 16,
-    backgroundColor: "#fff",
+    backgroundColor: "rgba(15, 23, 42, 0.6)",
+    borderWidth: 1,
+    borderColor: "rgba(255, 255, 255, 0.1)",
     borderRadius: 16,
-    elevation: 3,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    width: 140,
+    padding: 16,
+    alignItems: "center",
   },
-  optionText: {
+  photoOptionTitle: {
+    color: "#f8fafc",
+    fontSize: 13,
+    fontWeight: "700",
     marginTop: 8,
-    fontSize: 15,
-    fontWeight: "500",
-    color: "#475569",
+  },
+  photoOptionSub: {
+    color: "#64748b",
+    fontSize: 11,
+    marginTop: 2,
   },
   previewContainer: {
     position: "relative",
     alignSelf: "center",
-    marginVertical: 16,
+    marginVertical: 10,
+    width: "100%",
   },
   previewImage: {
-    width: 300,
-    height: 300,
+    width: "100%",
+    height: 200,
     borderRadius: 16,
-    backgroundColor: "#f1f5f9",
+    backgroundColor: "#1e293b",
   },
   removeButton: {
     position: "absolute",
     top: 10,
     right: 10,
-    backgroundColor: "rgba(0,0,0,0.7)",
-    padding: 10,
+    backgroundColor: "rgba(0,0,0,0.75)",
+    padding: 8,
     borderRadius: 20,
   },
   submitButton: {
-    backgroundColor: "#4CAF50",
-    padding: 18,
+    backgroundColor: "#6366f1",
+    paddingVertical: 16,
     borderRadius: 16,
     alignItems: "center",
-    marginTop: 30,
-    marginBottom: 40,
+    marginTop: 24,
+    shadowColor: "#6366f1",
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.35,
+    shadowRadius: 12,
   },
   submitButtonDisabled: {
-    backgroundColor: "#94a3b8",
+    opacity: 0.5,
   },
   submitButtonText: {
     color: "#fff",
-    fontSize: 18,
-    fontWeight: "bold",
+    fontSize: 16,
+    fontWeight: "800",
   },
 });

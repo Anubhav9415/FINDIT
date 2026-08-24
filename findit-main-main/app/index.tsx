@@ -24,9 +24,8 @@ import {
 } from "firebase/auth";
 import * as WebBrowser from "expo-web-browser";
 import * as Google from "expo-auth-session/providers/google";
-import { makeRedirectUri } from "expo-auth-session"; // Import this
+import { makeRedirectUri } from "expo-auth-session";
 
-// Required for web browser to close correctly
 WebBrowser.maybeCompleteAuthSession();
 
 export default function Index() {
@@ -37,36 +36,20 @@ export default function Index() {
   const [loading, setLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
 
-  // 1. Create a request using Platform-specific IDs
   const [request, response, promptAsync] = Google.useAuthRequest({
-    // You need to generate these in Google Cloud Console
     androidClientId: "446374013487-bk8v6moi8i8e6v5d5r2dcrd84sule6ig.apps.googleusercontent.com",
     iosClientId: "YOUR_IOS_CLIENT_ID.apps.googleusercontent.com",
     webClientId: "446374013487-rpn5n5l912tk3lurcqmtrjtqqca6suv7.apps.googleusercontent.com",
     responseType: "id_token",
-    
-    // 2. IMPORTANT: Do not use auth.expo.io. Use a custom scheme.
-    // This creates a URI like "com.div10000.findit:/"
-    redirectUri: makeRedirectUri({
-      scheme: "findit" 
-    }),
+    redirectUri: makeRedirectUri({ scheme: "findit" }),
   });
 
-  // Handle Google Sign-In Response
- useEffect(() => {
-    // LOG EVERYTHING
-    console.log("Auth Session Response:", JSON.stringify(response, null, 2));
-
+  useEffect(() => {
     if (response?.type === "success") {
-      console.log("Success detected. Extracting token...");
       setGoogleLoading(true);
-
-      // Check both locations for the token
       const { id_token } = response.params;
       const { idToken } = response.authentication || {};
       const token = id_token || idToken;
-
-      console.log("Token found:", token ? "YES" : "NO");
 
       if (!token) {
         setGoogleLoading(false);
@@ -80,15 +63,12 @@ export default function Index() {
           console.log("Firebase Sign-In Successful!");
         })
         .catch((err) => {
-          console.log("Firebase Sign-In Error:", err);
           Alert.alert("Login Failed", err.message);
         })
         .finally(() => setGoogleLoading(false));
     } 
   }, [response]);
 
-
-  // Auto redirect when user is logged in
   useEffect(() => {
     const unsub = onAuthStateChanged(auth, (user) => {
       if (user) {
@@ -98,7 +78,6 @@ export default function Index() {
     return unsub;
   }, [router]);
 
-  // Email/Password Sign In or Sign Up
   const handleEmailAuth = async () => {
     if (!email.trim() || !password.trim()) {
       Alert.alert("Missing Fields", "Please enter both email and password");
@@ -112,24 +91,19 @@ export default function Index() {
 
     setLoading(true);
     try {
-      // 1. Try to Sign In
       await signInWithEmailAndPassword(auth, email.trim(), password);
     } catch (err: any) {
       const errorCode = err.code;
 
-      // 2. Check for all possible "Login Failed" codes
-      // "auth/invalid-credential" is the new standard code that replaces "user-not-found"
       if (
         errorCode === "auth/user-not-found" ||
         errorCode === "auth/wrong-password" ||
         errorCode === "auth/invalid-credential"
       ) {
         try {
-          // 3. If Login failed, try to Create a New User
           await createUserWithEmailAndPassword(auth, email.trim(), password);
           Alert.alert("Welcome!", "Account created successfully");
         } catch (createErr: any) {
-          // 4. Handle edge case: User actually DID exist, but had wrong password
           if (createErr.code === "auth/email-already-in-use") {
             Alert.alert("Login Failed", "Incorrect password for existing account.");
           } else {
@@ -137,7 +111,6 @@ export default function Index() {
           }
         }
       } else {
-        // Handle other errors (Network issues, too many requests, etc.)
         Alert.alert("Login Error", err.message);
       }
     } finally {
@@ -150,82 +123,97 @@ export default function Index() {
       behavior={Platform.OS === "ios" ? "padding" : "height"}
       style={styles.container}
     >
-      <ScrollView contentContainerStyle={styles.scrollContent}>
-        {/* App Logo */}
-        <Image
-          source={require("../assets/images/icon.png")}
-          style={styles.logo}
-          resizeMode="contain"
-        />
+      {/* Background Subtle Gradient Mesh */}
+      <View style={styles.ambientGlowTop} />
+      <View style={styles.ambientGlowBottom} />
 
-        {/* Title */}
-        <Text style={styles.title}>FindIt</Text>
-        <Text style={styles.subtitle}>Lost & Found made simple</Text>
+      <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
+        {/* Brand Header */}
+        <View style={styles.headerSection}>
+          <View style={styles.logoBadgeContainer}>
+            <Image
+              source={require("../assets/images/icon.png")}
+              style={styles.logo}
+              resizeMode="contain"
+            />
+          </View>
+          
+          <View style={styles.badgeTag}>
+            <View style={styles.pulseDot} />
+            <Text style={styles.badgeText}>AI-Native Lost & Found</Text>
+          </View>
 
-        {/* Google Sign-In Button */}
-        <TouchableOpacity
-          disabled={!request || googleLoading}
-          onPress={() => promptAsync()}
-          style={[styles.googleButton, (googleLoading || !request) && styles.disabledButton]}
-        >
-          {googleLoading ? (
-            <ActivityIndicator color="#fff" />
-          ) : (
-            <>
-              <AntDesign 
-  name="google" 
-  size={24} 
-  color="#ffffff" // This is the official Google Blue
-/>
-              <Text style={styles.googleButtonText}>Continue with Google</Text>
-            </>
-          )}
-        </TouchableOpacity>
-
-        {/* Divider */}
-        <View style={styles.dividerContainer}>
-          <View style={styles.divider} />
-          <Text style={styles.orText}>OR</Text>
-          <View style={styles.divider} />
+          <Text style={styles.title}>FindIt</Text>
+          <Text style={styles.subtitle}>Never lose what matters most</Text>
         </View>
 
-        {/* Email Input */}
-        <Text style={styles.label}>Email</Text>
-        <TextInput
-          placeholder="you@example.com"
-          value={email}
-          onChangeText={setEmail}
-          autoCapitalize="none"
-          keyboardType="email-address"
-          style={styles.input}
-        />
+        {/* Main Glassmorphic Auth Card */}
+        <View style={styles.cardContainer}>
+          {/* Google Sign-In */}
+          <TouchableOpacity
+            disabled={!request || googleLoading}
+            onPress={() => promptAsync()}
+            style={[styles.googleButton, (googleLoading || !request) && styles.disabledButton]}
+            activeOpacity={0.8}
+          >
+            {googleLoading ? (
+              <ActivityIndicator color="#fff" />
+            ) : (
+              <>
+                <AntDesign name="google" size={20} color="#ffffff" />
+                <Text style={styles.googleButtonText}>Continue with Google</Text>
+              </>
+            )}
+          </TouchableOpacity>
 
-        {/* Password Input */}
-        <Text style={styles.label}>Password (min 6 characters)</Text>
-        <TextInput
-          placeholder="••••••••"
-          value={password}
-          onChangeText={setPassword}
-          secureTextEntry
-          style={styles.input}
-        />
+          {/* Divider */}
+          <View style={styles.dividerContainer}>
+            <View style={styles.dividerLine} />
+            <Text style={styles.orText}>OR EMAIL</Text>
+            <View style={styles.dividerLine} />
+          </View>
 
-        {/* Email Sign In Button */}
-        <TouchableOpacity
-          onPress={handleEmailAuth}
-          disabled={loading}
-          style={[styles.emailButton, loading && styles.disabledButton]}
-        >
-          {loading ? (
-            <ActivityIndicator color="#fff" />
-          ) : (
-            <Text style={styles.buttonText}>Continue with Email</Text>
-          )}
-        </TouchableOpacity>
+          {/* Email Input */}
+          <Text style={styles.label}>Email Address</Text>
+          <TextInput
+            placeholder="you@example.com"
+            placeholderTextColor="#64748b"
+            value={email}
+            onChangeText={setEmail}
+            autoCapitalize="none"
+            keyboardType="email-address"
+            style={styles.input}
+          />
+
+          {/* Password Input */}
+          <Text style={styles.label}>Password (min 6 characters)</Text>
+          <TextInput
+            placeholder="••••••••"
+            placeholderTextColor="#64748b"
+            value={password}
+            onChangeText={setPassword}
+            secureTextEntry
+            style={styles.input}
+          />
+
+          {/* Email Sign In Button */}
+          <TouchableOpacity
+            onPress={handleEmailAuth}
+            disabled={loading}
+            style={[styles.emailButton, loading && styles.disabledButton]}
+            activeOpacity={0.85}
+          >
+            {loading ? (
+              <ActivityIndicator color="#fff" />
+            ) : (
+              <Text style={styles.buttonText}>Sign In / Create Account 🚀</Text>
+            )}
+          </TouchableOpacity>
+        </View>
 
         {/* Footer Note */}
         <Text style={styles.footerText}>
-          New here? Just sign in — we'll create an account for you!
+          🔒 End-to-end security • Instant AI item matching
         </Text>
       </ScrollView>
     </KeyboardAvoidingView>
@@ -235,105 +223,184 @@ export default function Index() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#f8fafc",
+    backgroundColor: "#0a0e1a",
+  },
+  ambientGlowTop: {
+    position: "absolute",
+    top: -100,
+    right: -100,
+    width: 300,
+    height: 300,
+    borderRadius: 150,
+    backgroundColor: "rgba(99, 102, 241, 0.15)",
+  },
+  ambientGlowBottom: {
+    position: "absolute",
+    bottom: -100,
+    left: -100,
+    width: 300,
+    height: 300,
+    borderRadius: 150,
+    backgroundColor: "rgba(6, 182, 212, 0.12)",
   },
   scrollContent: {
     flexGrow: 1,
     padding: 24,
     justifyContent: "center",
+    maxWidth: 500,
+    alignSelf: "center",
+    width: "100%",
+  },
+  headerSection: {
+    alignItems: "center",
+    marginBottom: 28,
+  },
+  logoBadgeContainer: {
+    width: 96,
+    height: 96,
+    borderRadius: 28,
+    backgroundColor: "rgba(17, 24, 39, 0.8)",
+    borderWidth: 1,
+    borderColor: "rgba(99, 102, 241, 0.3)",
+    justifyContent: "center",
+    alignItems: "center",
+    marginBottom: 16,
+    shadowColor: "#6366f1",
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.25,
+    shadowRadius: 16,
   },
   logo: {
-    width: 120,
-    height: 120,
-    alignSelf: "center",
-    marginBottom: 20,
+    width: 64,
+    height: 64,
+  },
+  badgeTag: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    backgroundColor: "rgba(99, 102, 241, 0.12)",
+    borderWidth: 1,
+    borderColor: "rgba(99, 102, 241, 0.3)",
+    paddingHorizontal: 14,
+    paddingVertical: 6,
+    borderRadius: 20,
+    marginBottom: 14,
+  },
+  pulseDot: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: "#10b981",
+  },
+  badgeText: {
+    color: "#818cf8",
+    fontSize: 12,
+    fontWeight: "700",
+    letterSpacing: 0.5,
+    textTransform: "uppercase",
   },
   title: {
-    fontSize: 36,
-    fontWeight: "bold",
+    fontSize: 38,
+    fontWeight: "800",
     textAlign: "center",
-    color: "#1e293b",
-    marginBottom: 8,
+    color: "#f8fafc",
+    letterSpacing: -0.5,
+    marginBottom: 6,
   },
   subtitle: {
-    fontSize: 18,
+    fontSize: 16,
     textAlign: "center",
-    color: "#64748b",
-    marginBottom: 40,
+    color: "#94a3b8",
+    fontWeight: "400",
+  },
+  cardContainer: {
+    backgroundColor: "rgba(17, 24, 39, 0.75)",
+    borderWidth: 1,
+    borderColor: "rgba(255, 255, 255, 0.08)",
+    borderRadius: 24,
+    padding: 24,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 12 },
+    shadowOpacity: 0.4,
+    shadowRadius: 24,
   },
   googleButton: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "#4285F4",
-    padding: 16,
-    borderRadius: 16,
-    gap: 12,
+    backgroundColor: "#2563eb",
+    paddingVertical: 16,
+    paddingHorizontal: 20,
+    borderRadius: 14,
+    gap: 10,
     marginBottom: 20,
-    elevation: 3,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-  },
-  googleIcon: {
-    width: 24,
-    height: 24,
+    shadowColor: "#2563eb",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
   },
   googleButtonText: {
-    color: "#fff",
-    fontSize: 17,
-    fontWeight: "600",
+    color: "#ffffff",
+    fontSize: 16,
+    fontWeight: "700",
   },
   dividerContainer: {
     flexDirection: "row",
     alignItems: "center",
-    marginVertical: 24,
+    marginVertical: 18,
   },
-  divider: {
+  dividerLine: {
     flex: 1,
     height: 1,
-    backgroundColor: "#cbd5e1",
+    backgroundColor: "rgba(255, 255, 255, 0.1)",
   },
   orText: {
-    marginHorizontal: 16,
+    marginHorizontal: 12,
     color: "#64748b",
-    fontSize: 15,
+    fontSize: 12,
+    fontWeight: "700",
+    letterSpacing: 1,
   },
   label: {
-    fontSize: 16,
+    fontSize: 14,
     fontWeight: "600",
-    color: "#334155",
+    color: "#cbd5e1",
     marginBottom: 8,
+    marginTop: 4,
   },
   input: {
     borderWidth: 1,
-    borderColor: "#cbd5e1",
-    borderRadius: 12,
+    borderColor: "rgba(255, 255, 255, 0.12)",
+    borderRadius: 14,
     padding: 16,
-    backgroundColor: "#fff",
-    fontSize: 16,
+    backgroundColor: "rgba(15, 23, 42, 0.6)",
+    color: "#f8fafc",
+    fontSize: 15,
     marginBottom: 16,
   },
   emailButton: {
-    backgroundColor: "#4CAF50",
-    padding: 18,
-    borderRadius: 16,
+    backgroundColor: "#6366f1",
+    paddingVertical: 16,
+    borderRadius: 14,
     alignItems: "center",
-    marginTop: 10,
+    marginTop: 8,
+    shadowColor: "#6366f1",
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.35,
+    shadowRadius: 12,
   },
   disabledButton: {
-    backgroundColor: "#94a3b8",
+    opacity: 0.5,
   },
   buttonText: {
-    color: "#fff",
-    fontSize: 18,
-    fontWeight: "bold",
+    color: "#ffffff",
+    fontSize: 16,
+    fontWeight: "700",
   },
   footerText: {
     textAlign: "center",
     color: "#64748b",
-    fontSize: 14,
-    marginTop: 30,
+    fontSize: 13,
+    marginTop: 24,
   },
 });

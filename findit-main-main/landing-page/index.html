@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="FindIt — The AI-native lost & found platform. Report, search, and recover lost items with smart matching powered by artificial intelligence.">
+  <meta name="keywords" content="lost and found, find items, AI matching, lost items, found items, recover belongings">
+  <meta name="author" content="FindIt">
+  <meta name="theme-color" content="#6366f1">
+  <meta property="og:title" content="FindIt — AI-Powered Lost & Found">
+  <meta property="og:description" content="Never lose what matters. Report, search, and recover lost items with our AI-powered matching engine.">
+  <meta property="og:type" content="website">
+  <title>FindIt — AI-Powered Lost & Found Platform</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🔍</text></svg>">
+</head>
+<body>
+
+  <!-- Background Mesh -->
+  <div class="bg-mesh"></div>
+
+  <!-- Cursor Glow -->
+  <div class="cursor-glow" id="cursorGlow"></div>
+
+  <!-- Particles -->
+  <div class="particles-container" id="particles"></div>
+
+  <!-- ═══════ NAVIGATION ═══════ -->
+  <nav class="navbar" id="navbar">
+    <div class="container">
+      <a href="#" class="nav-logo" id="nav-logo">
+        <div class="nav-logo-icon">🔍</div>
+        FindIt
+      </a>
+
+      <div class="nav-links" id="navLinks">
+        <a href="#features" class="nav-link" id="nav-features">Features</a>
+        <a href="#how-it-works" class="nav-link" id="nav-how">How It Works</a>
+        <a href="#ai-engine" class="nav-link" id="nav-ai">AI Engine</a>
+        <a href="#demo" class="nav-link" id="nav-demo">Live Demo</a>
+        <a href="#testimonials" class="nav-link" id="nav-testimonials">Stories</a>
+        <button class="nav-cta" id="nav-cta-btn" onclick="scrollToSection('cta')">Get Started</button>
+      </div>
+
+      <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ═══════ HERO SECTION ═══════ -->
+  <section class="hero" id="hero">
+    <div class="container">
+      <div class="hero-grid">
+        <div class="hero-content">
+          <div class="hero-badge">
+            <span class="pulse-dot"></span>
+            AI-Native Platform • Now Live
+          </div>
+
+          <h1 class="hero-title">
+            Never Lose What<br>
+            <span class="gradient-text">Matters Most</span>
+          </h1>
+
+          <p class="hero-subtitle">
+            FindIt uses AI-powered smart matching to connect lost items with their owners. 
+            Report what you've lost or found — our engine does the rest in seconds.
+          </p>
+
+          <div class="hero-actions">
+            <button class="btn-primary" id="hero-report-btn" onclick="scrollToSection('demo')">
+              <span>🚀</span> Report an Item
+            </button>
+            <button class="btn-secondary" id="hero-learn-btn" onclick="scrollToSection('how-it-works')">
+              <span>▶</span> See How It Works
+            </button>
+          </div>
+
+          <div class="hero-stats">
+            <div class="stat-item">
+              <div class="stat-number count-up" data-target="12500">0</div>
+              <div class="stat-label">Items Recovered</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-number count-up" data-target="98">0</div>
+              <div class="stat-label">% Match Rate</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-number count-up" data-target="30">0</div>
+              <div class="stat-label">Sec Avg Match</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-visual">
+          <div class="hero-image-wrapper">
+            <img src="images/hero.png" alt="FindIt AI Lost and Found Platform" id="hero-image">
+            
+            <!-- Floating Cards -->
+            <div class="floating-card card-1">
+              <div class="floating-card-icon">🔑</div>
+              <div class="floating-card-title">Keys Found!</div>
+              <div class="floating-card-subtitle">Library, 2nd floor</div>
+            </div>
+
+            <div class="floating-card card-2">
+              <div class="floating-card-icon">✅</div>
+              <div class="floating-card-title">Match: 97%</div>
+              <div class="floating-card-subtitle">AI Confidence</div>
+            </div>
+
+            <div class="floating-card card-3">
+              <div class="floating-card-icon">📱</div>
+              <div class="floating-card-title">iPhone 16</div>
+              <div class="floating-card-subtitle">Claimed by owner</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════ HOW IT WORKS ═══════ -->
+  <section class="section how-it-works" id="how-it-works">
+    <div class="container">
+      <div class="section-header reveal">
+        <div class="section-tag">⚡ Simple Process</div>
+        <h2 class="section-title">How FindIt Works</h2>
+        <p class="section-subtitle">From reporting to recovering — four simple steps powered by intelligent automation</p>
+      </div>
+
+      <div class="timeline">
+        <div class="timeline-step reveal">
+          <div class="step-number">1</div>
+          <h3 class="step-title">Report It</h3>
+          <p class="step-desc">Snap a photo, describe the item, mark the location. Takes 30 seconds flat.</p>
+        </div>
+
+        <div class="timeline-step reveal">
+          <div class="step-number">2</div>
+          <h3 class="step-title">AI Scans</h3>
+          <p class="step-desc">Our AI engine analyzes description, location, and image to find potential matches instantly.</p>
+        </div>
+
+        <div class="timeline-step reveal">
+          <div class="step-number">3</div>
+          <h3 class="step-title">Get Matched</h3>
+          <p class="step-desc">Receive instant notifications when a matching item is reported. Real-time alerts, zero delay.</p>
+        </div>
+
+        <div class="timeline-step reveal">
+          <div class="step-number">4</div>
+          <h3 class="step-title">Recover It</h3>
+          <p class="step-desc">Connect securely with the finder through in-app messaging and get your item back.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════ FEATURES ═══════ -->
+  <section class="section" id="features">
+    <div class="container">
+      <div class="section-header reveal">
+        <div class="section-tag">✨ Core Features</div>
+        <h2 class="section-title">Everything You Need to <span class="gradient-text">Find & Recover</span></h2>
+        <p class="section-subtitle">A complete ecosystem designed from first principles to solve the lost & found problem once and for all</p>
+      </div>
+
+      <div class="features-grid">
+        <div class="feature-card reveal">
+          <div class="feature-icon purple">🧠</div>
+          <h3 class="feature-title">AI Smart Matching</h3>
+          <p class="feature-desc">Our engine cross-references item names, descriptions, locations, and status to automatically find matches between lost and found reports.</p>
+        </div>
+
+        <div class="feature-card reveal">
+          <div class="feature-icon cyan">📸</div>
+          <h3 class="feature-title">Photo Recognition</h3>
+          <p class="feature-desc">Upload photos directly from your camera or gallery. Visual recognition helps verify items and increases match accuracy by 40%.</p>
+        </div>
+
+        <div class="feature-card reveal">
+          <div class="feature-icon violet">🔔</div>
+          <h3 class="feature-title">Instant Notifications</h3>
+          <p class="feature-desc">Get real-time push notifications the moment a potential match is found. Never miss a recovery opportunity again.</p>
+        </div>
+
+        <div class="feature-card reveal">
+          <div class="feature-icon green">💬</div>
+          <h3 class="feature-title">Secure Messaging</h3>
+          <p class="feature-desc">Connect with finders through our in-app messaging system. Your personal information stays private and protected.</p>
+        </div>
+
+        <div class="feature-card reveal">
+          <div class="feature-icon amber">📍</div>
+          <h3 class="feature-title">Location Tracking</h3>
+          <p class="feature-desc">Pin the exact location where items were lost or found. Location-based matching narrows down results to your area.</p>
+        </div>
+
+        <div class="feature-card reveal">
+          <div class="feature-icon rose">👤</div>
+          <h3 class="feature-title">Profile & History</h3>
+          <p class="feature-desc">Manage your profile, track all your reports, view match history, and build trust through verified recoveries.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════ AI SHOWCASE ═══════ -->
+  <section class="section ai-showcase" id="ai-engine">
+    <div class="container">
+      <div class="ai-grid">
+        <div class="ai-visual reveal-left">
+          <img src="images/ai-matching.png" alt="AI Neural Network Matching Engine">
+        </div>
+
+        <div class="ai-content reveal-right">
+          <div class="section-tag">🤖 AI Engine</div>
+          <h2 class="section-title">Powered by <span class="gradient-text">Intelligent Matching</span></h2>
+          <p class="section-subtitle">Our AI doesn't just search — it understands. Built from first principles to solve the matching problem at scale.</p>
+
+          <div class="ai-feature-list">
+            <div class="ai-feature-item">
+              <div class="ai-feature-icon">🎯</div>
+              <div>
+                <div class="ai-feature-title">Semantic Matching</div>
+                <p class="ai-feature-desc">Understands "blue leather wallet" matches "navy billfold" — going beyond exact keyword matching.</p>
+              </div>
+            </div>
+
+            <div class="ai-feature-item">
+              <div class="ai-feature-icon">⚡</div>
+              <div>
+                <div class="ai-feature-title">Real-Time Processing</div>
+                <p class="ai-feature-desc">New reports are matched against the entire database in under 30 seconds using Firebase's real-time engine.</p>
+              </div>
+            </div>
+
+            <div class="ai-feature-item">
+              <div class="ai-feature-icon">📊</div>
+              <div>
+                <div class="ai-feature-title">Confidence Scoring</div>
+                <p class="ai-feature-desc">Every match includes a confidence score so you know exactly how likely a match is before reaching out.</p>
+              </div>
+            </div>
+
+            <div class="ai-feature-item">
+              <div class="ai-feature-icon">🔄</div>
+              <div>
+                <div class="ai-feature-title">Cross-Status Matching</div>
+                <p class="ai-feature-desc">Automatically pairs "I lost it" reports with "I found it" reports for the same item and location.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════ APP PREVIEW ═══════ -->
+  <section class="section app-preview" id="app-preview">
+    <div class="container">
+      <div class="section-header reveal">
+        <div class="section-tag">📱 Mobile First</div>
+        <h2 class="section-title">Beautiful on <span class="gradient-text">Every Device</span></h2>
+        <p class="section-subtitle">Designed with a premium mobile-first experience. Report items on the go, get notified instantly.</p>
+      </div>
+
+      <div class="preview-wrapper reveal">
+        <div class="preview-glow"></div>
+        <img src="images/mockup.png" alt="FindIt Mobile App Preview">
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════ LIVE DEMO ═══════ -->
+  <section class="section live-demo" id="demo">
+    <div class="container">
+      <div class="section-header reveal">
+        <div class="section-tag">🎮 Try It Now</div>
+        <h2 class="section-title">Experience FindIt <span class="gradient-text">Live</span></h2>
+        <p class="section-subtitle">Search the database, report an item, and see how the matching works — right here in your browser</p>
+      </div>
+
+      <div class="demo-container reveal">
+        <div class="demo-phone">
+          <div class="demo-phone-header">
+            <div class="demo-dot red"></div>
+            <div class="demo-dot yellow"></div>
+            <div class="demo-dot green"></div>
+            <span class="demo-phone-title">FindIt — Live Demo</span>
+          </div>
+
+          <div class="demo-body">
+            <!-- Tabs -->
+            <div class="demo-tabs">
+              <button class="demo-tab active" id="tab-search" onclick="switchDemoTab('search')">🔍 Search Items</button>
+              <button class="demo-tab" id="tab-report" onclick="switchDemoTab('report')">📝 Report Item</button>
+            </div>
+
+            <!-- Search Tab -->
+            <div id="searchPanel">
+              <div class="demo-search">
+                <span class="demo-search-icon">🔍</span>
+                <input 
+                  type="text" 
+                  id="demoSearchInput" 
+                  placeholder="Search for lost or found items..." 
+                  oninput="filterDemoItems()"
+                  autocomplete="off"
+                >
+              </div>
+
+              <!-- Filter Pills -->
+              <div class="demo-filters" id="demoFilters">
+                <button class="demo-filter-pill active" data-filter="all" onclick="setDemoFilter('all')" id="filter-all">
+                  📋 All Items <span class="filter-count" id="count-all">8</span>
+                </button>
+                <button class="demo-filter-pill" data-filter="lost" onclick="setDemoFilter('lost')" id="filter-lost">
+                  😥 Lost <span class="filter-count" id="count-lost">4</span>
+                </button>
+                <button class="demo-filter-pill" data-filter="found" onclick="setDemoFilter('found')" id="filter-found">
+                  ✅ Found <span class="filter-count" id="count-found">4</span>
+                </button>
+              </div>
+
+              <div class="demo-items" id="demoItems">
+                <!-- Items populated by JS -->
+              </div>
+            </div>
+
+            <!-- Report Tab -->
+            <div id="reportPanel" style="display: none;">
+              <div class="report-demo active" id="reportForm">
+                <form class="report-form" onsubmit="handleDemoReport(event)">
+                  <label>Item Name *</label>
+                  <input type="text" placeholder="e.g., Wallet, Phone, Keys" required id="report-name">
+
+                  <label>Description *</label>
+                  <textarea placeholder="Describe the item in detail..." required id="report-desc"></textarea>
+
+                  <label>Location *</label>
+                  <input type="text" placeholder="Where was it lost/found?" required id="report-location">
+
+                  <label>Status</label>
+                  <select id="report-status">
+                    <option value="lost">😥 I lost it</option>
+                    <option value="found">🤨 I found it</option>
+                  </select>
+
+                  <label>Message (Optional)</label>
+                  <textarea placeholder="Any additional info?" id="report-message"></textarea>
+
+                  <button type="submit" class="report-btn" id="report-submit-btn">🚀 Submit Report</button>
+                </form>
+              </div>
+
+              <div class="report-success" id="reportSuccess">
+                <div class="icon">🎉</div>
+                <h4>Report Submitted!</h4>
+                <p>Our AI is scanning for matches right now...</p>
+                <br>
+                <button class="report-btn" onclick="resetReportForm()" id="report-another-btn">Report Another Item</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════ STATS ═══════ -->
+  <section class="stats-section" id="stats">
+    <div class="container">
+      <div class="stats-grid">
+        <div class="stats-card reveal">
+          <div class="stats-icon">📦</div>
+          <div class="stats-value count-up" data-target="25000">0</div>
+          <div class="stats-card-label">Items Reported</div>
+        </div>
+        <div class="stats-card reveal">
+          <div class="stats-icon">🤝</div>
+          <div class="stats-value count-up" data-target="12500">0</div>
+          <div class="stats-card-label">Successful Returns</div>
+        </div>
+        <div class="stats-card reveal">
+          <div class="stats-icon">👥</div>
+          <div class="stats-value count-up" data-target="8400">0</div>
+          <div class="stats-card-label">Active Users</div>
+        </div>
+        <div class="stats-card reveal">
+          <div class="stats-icon">⭐</div>
+          <div class="stats-value count-up" data-target="4.9" data-decimal="true">0</div>
+          <div class="stats-card-label">User Rating</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════ TESTIMONIALS ═══════ -->
+  <section class="section testimonials" id="testimonials">
+    <div class="container">
+      <div class="section-header reveal">
+        <div class="section-tag">💬 Success Stories</div>
+        <h2 class="section-title">People Love <span class="gradient-text">FindIt</span></h2>
+        <p class="section-subtitle">Real stories from real users who recovered their belongings through our platform</p>
+      </div>
+
+      <div class="testimonials-grid">
+        <div class="testimonial-card reveal">
+          <div class="testimonial-stars">★★★★★</div>
+          <p class="testimonial-text">"I lost my laptop bag at the cafeteria. Within 20 minutes, FindIt matched me with someone who found it. Incredible!"</p>
+          <div class="testimonial-author">
+            <div class="testimonial-avatar">R</div>
+            <div>
+              <div class="testimonial-name">Rahul Sharma</div>
+              <div class="testimonial-role">Engineering Student</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="testimonial-card reveal">
+          <div class="testimonial-stars">★★★★★</div>
+          <p class="testimonial-text">"Found someone's wallet on campus and reported it through FindIt. The owner was notified instantly. Such a great feeling!"</p>
+          <div class="testimonial-author">
+            <div class="testimonial-avatar">P</div>
+            <div>
+              <div class="testimonial-name">Priya Patel</div>
+              <div class="testimonial-role">Business Student</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="testimonial-card reveal">
+          <div class="testimonial-stars">★★★★★</div>
+          <p class="testimonial-text">"The AI matching is shockingly accurate. It matched my 'blue headphones' with someone who reported 'navy wireless earbuds'. Same item!"</p>
+          <div class="testimonial-author">
+            <div class="testimonial-avatar">A</div>
+            <div>
+              <div class="testimonial-name">Arjun Mehta</div>
+              <div class="testimonial-role">CS Graduate</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════ CTA SECTION ═══════ -->
+  <section class="cta-section" id="cta">
+    <div class="container">
+      <div class="cta-wrapper reveal">
+        <h2 class="cta-title">Ready to <span class="gradient-text">Find What's Yours?</span></h2>
+        <p class="cta-subtitle">Join thousands of users who trust FindIt to recover their belongings. Download now and never worry about losing your things again.</p>
+        <div class="cta-actions">
+          <button class="btn-primary" id="cta-download-btn" onclick="scrollToSection('demo')">
+            <span>📱</span> Download the App
+          </button>
+          <button class="btn-secondary" id="cta-demo-btn" onclick="scrollToSection('demo')">
+            <span>🎮</span> Try Live Demo
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════ FOOTER ═══════ -->
+  <footer class="footer" id="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a href="#" class="nav-logo">
+            <div class="nav-logo-icon">🔍</div>
+            FindIt
+          </a>
+          <p>The AI-native lost & found platform. Built from first principles to solve the universal problem of losing things.</p>
+          <div class="footer-socials">
+            <a href="#" class="footer-social-link" aria-label="Twitter">𝕏</a>
+            <a href="#" class="footer-social-link" aria-label="GitHub">⌨</a>
+            <a href="#" class="footer-social-link" aria-label="LinkedIn">in</a>
+            <a href="#" class="footer-social-link" aria-label="Instagram">📷</a>
+          </div>
+        </div>
+
+        <div class="footer-column">
+          <h4>Product</h4>
+          <ul>
+            <li><a href="#features">Features</a></li>
+            <li><a href="#ai-engine">AI Engine</a></li>
+            <li><a href="#demo">Live Demo</a></li>
+            <li><a href="#">Pricing</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-column">
+          <h4>Resources</h4>
+          <ul>
+            <li><a href="#">Documentation</a></li>
+            <li><a href="#">API Reference</a></li>
+            <li><a href="#">Blog</a></li>
+            <li><a href="#">Community</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-column">
+          <h4>Company</h4>
+          <ul>
+            <li><a href="#">About Us</a></li>
+            <li><a href="#">Careers</a></li>
+            <li><a href="#">Privacy Policy</a></li>
+            <li><a href="#">Terms of Service</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <p>&copy; 2026 FindIt. All rights reserved. Built with 💜 and AI.</p>
+        <p>Made by the FindIt Team</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

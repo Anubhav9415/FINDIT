@@ -17,8 +17,7 @@
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/adaptive-icon.png",
         "backgroundColor": "#ffffff"
-      },
-      "googleServicesFile": "./google-services.json"
+      }
     },
     "web": {
       "bundler": "metro",
@@ -51,9 +50,9 @@
         "origin": false
       },
       "eas": {
-        "projectId": "71636198-9b15-43d7-b5d1-7d3f15d5f3e0"
+        "projectId": "c49603df-6b2d-4bbf-91c5-cb46dc020bc2"
       }
     },
-    "owner": "div10000"
+    "owner": "anubhav001"
   }
 }
